@@ -1,0 +1,17 @@
+# macOS metadata
+.DS_Store
+._*
+__MACOSX/
+
+# R session state and local configuration
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.Renviron
+
+# Local credentials and secrets
+.env
+.env.*
+*.pem
+*.key
