@@ -1,7 +1,7 @@
 ###### **********************
 ## GROUP 6 - TRICHINELLA SP. T8
 ##
-## Group 6 - Ruhi Sajabi, Satchit Bhattacharya, Saniya Chadha, Phuc Pham, and Grace Enike.
+## Group 6  Phuc Pham,
 ##
 ## 2026-11-02
 ##
@@ -256,4 +256,59 @@ ggplot(retro_common, aes(x = species, y = qry_width, fill = species)) +
   ) +
   theme_bw() +
   theme(legend.position = "none")
+
+## 2. Compare sequence divergence within each class ----
+
+divergence_comparison <- retro_common |>
+  group_by(matching_class, species) |>
+  summarise(
+    median_divergence = median(perc_div),
+    .groups = "drop"
+  ) |>
+  pivot_wider(
+    names_from = species,
+    values_from = median_divergence
+  ) |>
+  mutate(difference_pp = T8 - `T. spiralis`) |>
+  arrange(desc(abs(difference_pp)))
+
+print(divergence_comparison)
+
+ggplot(divergence_comparison,
+       aes(x = reorder(matching_class, difference_pp), y = difference_pp)) +
+  geom_col(fill = "steelblue") +
+  geom_hline(yintercept = 0) +
+  coord_flip() +
+  labs(
+    title = "Difference in median sequence divergence by class",
+    subtitle = "Positive values indicate higher median divergence in T8",
+    x = "Retrotransposon class",
+    y = "T8 minus T. spiralis (percentage points)"
+  ) +
+  theme_bw()
+
+## 3. Compare the distribution of hits across query sequences ----
+
+all_annotations <- bind_rows(
+  `T. spiralis` = trich_main,
+  T8 = trich_t8,
+  .id = "species"
+)
+
+query_summary <- all_annotations |>
+  mutate(is_retro = str_detect(matching_class, "^(LTR|LINE|SINE|PLE)")) |>
+  group_by(species, qry_id) |>
+  summarise(
+    has_retro = any(is_retro, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  group_by(species) |>
+  summarise(
+    represented_queries = n(),
+    queries_with_retro = sum(has_retro),
+    percent_with_retro = round(100 * mean(has_retro), 1),
+    .groups = "drop"
+  )
+
+print(query_summary)
 
